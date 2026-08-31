@@ -1,0 +1,4 @@
+[submodule "tools/btcc-engine"]
+	path = tools/btcc-engine
+	url = https://github.com/mq5845-hue/btcc-engine.git
+	branch = codex/integration-all-21
