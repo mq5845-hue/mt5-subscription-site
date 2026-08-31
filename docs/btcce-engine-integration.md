@@ -36,4 +36,14 @@ cargo check --offline --workspace
 3. Update the submodule pointer in a dedicated MT5 integration branch.
 4. Re-run the engine offline gates and the site lint/build gates before publishing.
 
+## Repeatable offline regression gate
+
+After the reviewed submodule is already present locally, run:
+
+```powershell
+.\scripts\verify-offline-regression.ps1
+```
+
+The gate verifies the exact engine pin, performs only offline Cargo checks, and runs the site's local lint and production Webpack build. It never fetches Git history, installs dependencies, starts a server, uses credentials, or contacts a broker, platform, account, webhook, or order-routing service.
+
 ## Backout
