@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { localizePath } from '@/lib/locale';
 import EmojiAvatar from '@/components/EmojiAvatar';
@@ -21,16 +20,11 @@ const copy = {
 
 export default function MemberCenter({ locale, supabaseReady }) {
   const text = copy[locale] || copy['zh-Hant'];
-  const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
   const [state, setState] = useState({ loading: true, data: null, error: false });
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (!isSignedIn) {
-      router.replace(localizePath('/sign-in', locale));
-      return;
-    }
 
     const controller = new AbortController();
     fetch('/api/member', { signal: controller.signal, credentials: 'same-origin' })
@@ -50,9 +44,9 @@ export default function MemberCenter({ locale, supabaseReady }) {
       });
 
     return () => controller.abort();
-  }, [isLoaded, isSignedIn, locale, router]);
+  }, [locale, router]);
 
-  if (!isLoaded || state.loading || !isSignedIn) {
+  if (state.loading) {
     return <main className="grid min-h-screen place-items-center bg-slate-950 text-cyan-100"><p>{text.loading}</p></main>;
   }
 
@@ -82,3 +76,4 @@ export default function MemberCenter({ locale, supabaseReady }) {
     </main>
   );
 }
+

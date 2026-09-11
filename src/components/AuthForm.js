@@ -1,0 +1,9 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { getSupabaseBrowserClient } from '@/lib/supabase/browser';
+export default function AuthForm({ mode = 'sign-in' }) {
+  const router = useRouter(); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false);
+  async function submit(event) { event.preventDefault(); setBusy(true); setMessage(''); const supabase = getSupabaseBrowserClient(); const result = mode === 'sign-up' ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/member` } }) : await supabase.auth.signInWithPassword({ email, password }); setBusy(false); if (result.error) { setMessage(result.error.message); return; } if (mode === 'sign-up' && !result.data.session) { setMessage('Check your email to confirm your account.'); return; } router.replace('/member'); }
+  return <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6"><label className="block text-sm text-slate-300">Email<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white" /></label><label className="block text-sm text-slate-300">Password<input required minLength={8} type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white" /></label><button disabled={busy} className="w-full rounded-xl bg-cyan-400 px-5 py-3 font-bold text-slate-950">{busy ? 'Please wait…' : mode === 'sign-up' ? 'Create account' : 'Sign in'}</button>{message ? <p className="text-sm text-amber-300">{message}</p> : null}</form>;
+}
